@@ -1,88 +1,282 @@
 <!DOCTYPE html>
-<!--
-Created using JS Bin
-http://jsbin.com
-
-Copyright (c) 2026 by anonymous (http://jsbin.com/nokoxicune/4/edit)
-
-Released under the MIT license: http://jsbin.mit-license.org
--->
-<meta name="robots" content="noindex">
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Breathe - Wave 1.0</title>
-  <style>
-    *{box-sizing:border-box}
-    html,body{margin:0;padding:0;width:100%;height:100%;background:radial-gradient(circle at center, #0d172a 0%, #050811 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}
-    #app{position:relative;width:100%;max-width:600px;height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
-    svg{width:100%;height:230px;overflow:visible}
-    .wave{fill:none;stroke:#3b82f6;stroke-width:3;stroke-linecap:round;opacity:0;filter:drop-shadow(0 0 6px #3b82f6);transition:opacity 1.2s ease-out}
-    .dot{fill:#ffffff;filter:drop-shadow(0 0 6px rgba(255,255,255,0.8));transition:cy 1.2s cubic-bezier(0.4,0,0.2,1), r 1.2s cubic-bezier(0.4,0,0.2,1)}
-    .counter-text{fill:#ffffff;font-size:16px;font-weight:300;letter-spacing:1px;text-anchor:middle;opacity:0;filter:drop-shadow(0 0 6px rgba(255,255,255,0.8));transition:opacity 2.2s cubic-bezier(0.25, 1, 0.5, 1), transform 2.2s cubic-bezier(0.25, 1, 0.5, 1);transform:translateY(0px)}
-    .content{position:absolute;top:30px;text-align:center;pointer-events:none;z-index:10}
-    .status{font-size:22px;font-weight:300;letter-spacing:1.5px;color:rgba(224,242,254,0.9);min-height:34px;line-height:1.4;margin-bottom:2px}
-    .streak{font-size:14px;font-weight:300;letter-spacing:1px;color:rgba(148,163,184,0.8);margin-top:8px;opacity:0;transition:opacity 0.5s ease}
-    .tap-text{position:absolute;top:225px;font-size:15px;font-weight:300;letter-spacing:1px;color:rgba(148,163,184,0.7);pointer-events:none;transition:opacity 0.5s ease}
-    .btn-group{margin-top:10px;pointer-events:auto;display:none;gap:16px;justify-content:center}
-    .btn{background:rgba(255,255,255,0.03);border:none;color:rgba(224,242,254,0.8);padding:8px 20px;border-radius:20px;font-size:16px;cursor:pointer;transition:all 0.2s ease;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
-    .btn:hover{background:rgba(255,255,255,0.08);color:#fff}
-    .sound-btn{position:absolute;top:18px;right:22px;background:none;border:none;color:rgba(148,163,184,0.5);cursor:pointer;z-index:20;padding:6px;display:flex;align-items:center;justify-content:center;transition:color 0.2s ease}
-    .sound-btn:hover{color:#fff}
-    .sound-btn svg{width:18px;height:18px;fill:currentColor}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breathe • Calm Focus</title>
+    <meta name="description" content="Simple, beautiful guided breathing exercise. Tap to start.">
+    <meta name="theme-color" content="#0d172a">
+    
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2740%27 fill=%27%233b82f6%27/%3E%3C/svg%3E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Breathe">
+
+    <style>
+        * {box-sizing: border-box}
+        html, body {
+            margin:0; padding:0; width:100%; height:100%;
+            background:radial-gradient(circle at center, #0d172a 0%, #050811 100%);
+            color:#fff; font-family:system-ui, -apple-system, sans-serif;
+            display:flex; align-items:center; justify-content:center;
+            overflow:hidden; user-select:none; -webkit-user-select:none;
+            touch-action: manipulation;
+        }
+        #app {
+            position:relative; width:100%; max-width:600px; height:420px;
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            cursor:pointer;
+        }
+        svg {width:100%; height:230px; overflow:visible}
+        .wave {fill:none; stroke:#3b82f6; stroke-width:3; stroke-linecap:round; opacity:0; filter:drop-shadow(0 0 6px #3b82f6); transition:opacity 1.2s ease-out}
+        .dot {fill:#ffffff; filter:drop-shadow(0 0 6px rgba(255,255,255,0.8)); transition:cy 1.2s cubic-bezier(0.4,0,0.2,1), r 1.2s cubic-bezier(0.4,0,0.2,1)}
+        .counter-text {fill:#ffffff; font-size:16px; font-weight:300; letter-spacing:1px; text-anchor:middle; opacity:0; filter:drop-shadow(0 0 6px rgba(255,255,255,0.8)); transition:opacity 2.2s cubic-bezier(0.25,1,0.5,1), transform 2.2s cubic-bezier(0.25,1,0.5,1); transform:translateY(0px)}
+        .content {position:absolute; top:30px; text-align:center; pointer-events:none; z-index:10}
+        .status {font-size:22px; font-weight:300; letter-spacing:1.5px; color:rgba(224,242,254,0.9); min-height:34px; line-height:1.4; margin-bottom:2px}
+        .streak {font-size:14px; font-weight:300; letter-spacing:1px; color:rgba(148,163,184,0.8); margin-top:8px; opacity:0; transition:opacity 0.5s ease}
+        .tap-text {position:absolute; top:225px; font-size:15px; font-weight:300; letter-spacing:1px; color:rgba(148,163,184,0.7); pointer-events:none; transition:opacity 0.5s ease}
+        .btn-group {margin-top:10px; pointer-events:auto; display:none; gap:16px; justify-content:center}
+        .btn {background:rgba(255,255,255,0.03); border:none; color:rgba(224,242,254,0.8); padding:8px 20px; border-radius:20px; font-size:16px; cursor:pointer; transition:all 0.2s ease; box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+        .btn:hover {background:rgba(255,255,255,0.08); color:#fff}
+        .sound-btn {position:absolute; top:18px; right:22px; background:none; border:none; color:rgba(148,163,184,0.5); cursor:pointer; z-index:20; padding:6px; display:flex; align-items:center; justify-content:center; transition:color 0.2s ease}
+        .sound-btn:hover {color:#fff}
+        .sound-btn svg {width:18px; height:18px; fill:currentColor}
+    </style>
 </head>
 <body>
-  <div id="app">
+<div id="app">
     <button id="soundBtn" class="sound-btn" onclick="toggleSound(event)" title="Toggle Sound">
-      <svg id="soundIcon" viewBox="0 0 24 24">
-        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
-      </svg>
+        <svg id="soundIcon" viewBox="0 0 24 24">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
     </button>
     <div class="content">
-      <div id="status" class="status">Follow the dot<br>for 5 breaths</div>
-      <div id="streak" class="streak">Streak: 1</div>
-      <div id="btns" class="btn-group">
-        <button class="btn" onclick="reset(event)">↺</button>
-        <button class="btn" onclick="finish(event)">✓</button>
-      </div>
+        <div id="status" class="status">Follow the dot<br>for 5 breaths</div>
+        <div id="streak" class="streak">Streak: 1</div>
+        <div id="btns" class="btn-group">
+            <button class="btn" onclick="reset(event)">↺</button>
+            <button class="btn" onclick="finish(event)">✓</button>
+        </div>
     </div>
     <svg viewBox="0 0 600 300">
-      <text id="count" class="counter-text" x="300" y="285">5</text>
-      <path id="wave" class="wave" d=""/>
-      <circle id="dot" class="dot" r="10" cx="300" cy="150"/>
+        <text id="count" class="counter-text" x="300" y="285">5</text>
+        <path id="wave" class="wave" d=""/>
+        <circle id="dot" class="dot" r="10" cx="300" cy="150"/>
     </svg>
     <div id="tap" class="tap-text">Tap</div>
-  </div>
+</div>
 
-  <script>
-    var isPremium = localStorage.getItem('isPremium') === 'true';
-    var TOTAL_BREATHS = 5, PER = 6.8, AMI = 100, MID = 150, CX = 300;
-    var run = false, fin = false, t0 = 0, pT = 0, raf = null, starting = false, lastBreathCount = 0, streakCount = 0, soundEnabled = false;
-    var w = document.getElementById('wave'), d = document.getElementById('dot'), st = document.getElementById('status'), tap = document.getElementById('tap'), cnt = document.getElementById('count'), strk = document.getElementById('streak'), btns = document.getElementById('btns'), app = document.getElementById('app'), soundBtn = document.getElementById('soundBtn'), soundIcon = document.getElementById('soundIcon');
-    var messages = ['Carry this calm with you','Carry this peace into your day','Rest in this moment','All is well','Still and centered','Breathe easy','Stay rooted'];
-    var audioCtx = null, noiseNode = null, filterNode = null, gainNode = null;
-    var svgOn = 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z';
-    var svgOff = 'M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z';
+<script>
+var w = document.getElementById('wave'),
+    d = document.getElementById('dot'),
+    st = document.getElementById('status'),
+    tap = document.getElementById('tap'),
+    cnt = document.getElementById('count'),
+    strk = document.getElementById('streak'),
+    btns = document.getElementById('btns'),
+    app = document.getElementById('app'),
+    soundBtn = document.getElementById('soundBtn'),
+    soundIcon = document.getElementById('soundIcon');
 
-    function triggerAd() { if (!isPremium) { console.log('Displaying Ad...'); } }
-    function toggleSound(e) { if(e) e.stopPropagation(); soundEnabled = !soundEnabled; soundIcon.querySelector('path').setAttribute('d', soundEnabled ? svgOn : svgOff); if(soundEnabled) { initAudio(); } else { stopAudio(); } }
-    function initAudio() { if(!audioCtx) { audioCtx = new(window.AudioContext || window.webkitAudioContext)(); var bufferSize = audioCtx.sampleRate * 2; var noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate); var output = noiseBuffer.getChannelData(0); for(var i = 0; i < bufferSize; i++) { output[i] = Math.random() * 2 - 1; } noiseNode = audioCtx.createBufferSource(); noiseNode.buffer = noiseBuffer; noiseNode.loop = true; filterNode = audioCtx.createBiquadFilter(); filterNode.type = 'bandpass'; filterNode.Q.value = 1.5; gainNode = audioCtx.createGain(); gainNode.gain.setValueAtTime(0, audioCtx.currentTime); noiseNode.connect(filterNode); filterNode.connect(gainNode); gainNode.connect(audioCtx.destination); noiseNode.start(); } if(audioCtx.state === 'suspended') { audioCtx.resume(); } }
-    function updateAudio(ph) { if(!audioCtx || !run || !soundEnabled) return; var freq, vol; if(ph < 0.478) { var p = ph / 0.478; freq = 220 + p * 380; vol = Math.pow(Math.sin(p * Math.PI * 0.5), 1.5) * 0.12; } else if(ph <= 0.522) { freq = 600; vol = 0; } else { var p = (ph - 0.522) / 0.478; freq = 600 - p * 400; vol = Math.pow(Math.cos(p * Math.PI * 0.5), 1.5) * 0.09; } filterNode.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.05); gainNode.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.05); }
-    function stopAudio() { if(gainNode && audioCtx) { gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1); } }
-    function playChime() { if(!audioCtx || !soundEnabled) return; var cOsc = audioCtx.createOscillator(); var cGain = audioCtx.createGain(); cOsc.type = 'sine'; cOsc.frequency.setValueAtTime(220, audioCtx.currentTime); cGain.gain.setValueAtTime(0.08, audioCtx.currentTime); cGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 4.5); cOsc.connect(cGain); cGain.connect(audioCtx.destination); cOsc.start(); cOsc.stop(audioCtx.currentTime + 4.5); }
-    function getY(x, o) { return MID + AMI * Math.cos(((2 * Math.PI) / 300) * (x + o)); }
-    function rW(o) { var p = []; for(var x = -50; x <= 650; x += 5) { p.push((x === -50 ? 'M' : 'L') + x + ' ' + getY(x, o)); } w.setAttribute('d', p.join(' ')); }
-    rW(0);
-    function showNumber(num) { cnt.style.transition = 'none'; cnt.style.opacity = '0.9'; cnt.style.transform = 'translateY(0px)'; cnt.textContent = num; setTimeout(function() { cnt.style.transition = 'opacity 2.2s cubic-bezier(0.25, 1, 0.5, 1), transform 2.2s cubic-bezier(0.25, 1, 0.5, 1)'; cnt.style.opacity = '0'; cnt.style.transform = 'translateY(18px)'; }, 50); }
-    function loop(now) { if(!run) return; if(!t0) t0 = now - pT; var el = (now - t0) / 1000; pT = now - t0; var o = el * (300 / PER); rW(o); var cy = getY(CX, o); d.setAttribute('cx', CX); d.setAttribute('cy', cy); var ph = (el % PER) / PER; updateAudio(ph); d.setAttribute('r', 10 - 5 * Math.cos(ph * 2 * Math.PI)); var completedBreaths = Math.floor(el / PER); if(completedBreaths !== lastBreathCount) { lastBreathCount = completedBreaths; if(completedBreaths > 0 && completedBreaths <= TOTAL_BREATHS) { showNumber(TOTAL_BREATHS - completedBreaths); } if(completedBreaths >= TOTAL_BREATHS) { end(); return; } } raf = requestAnimationFrame(loop); }
-    function toggle(e) { if(e && e.target && e.target.tagName === 'BUTTON') return; if(fin || starting) return; if(soundEnabled) initAudio(); if(!run) { starting = true; st.innerHTML = ''; tap.style.opacity = '0'; strk.style.opacity = '0'; w.style.opacity = '0.8'; d.style.transition = 'cy 1.2s cubic-bezier(0.4,0,0.2,1), r 1.2s cubic-bezier(0.4,0,0.2,1)'; d.setAttribute('cy', 250); d.setAttribute('r', 5); setTimeout(function() { starting = false; run = true; t0 = 0; d.style.transition = 'none'; showNumber(TOTAL_BREATHS); raf = requestAnimationFrame(loop); }, 1200); btns.style.display = 'none'; } else { run = false; stopAudio(); if(raf) cancelAnimationFrame(raf); st.textContent = 'Tap to Resume'; } }
-    function end() { run = false; fin = true; stopAudio(); playChime(); if(raf) cancelAnimationFrame(raf); streakCount++; strk.textContent = 'Streak: ' + streakCount; st.textContent = 'Well Done'; tap.style.opacity = '0'; w.style.opacity = '0'; cnt.style.opacity = '0'; d.style.transition = 'cy 1.2s cubic-bezier(0.4,0,0.2,1), r 1.2s cubic-bezier(0.4,0,0.2,1)'; d.setAttribute('cx', CX); d.setAttribute('cy', 150); d.setAttribute('r', 10); strk.style.opacity = '1'; btns.style.display = 'flex'; triggerAd(); }
-    function reset(e) { if(e) e.stopPropagation(); stopAudio(); pT = 0; fin = false; starting = false; lastBreathCount = 0; w.style.opacity = '0'; cnt.style.opacity = '0'; strk.style.opacity = '0'; d.style.transition = 'cy 1.2s cubic-bezier(0.4,0,0.2,1), r 1.2s cubic-bezier(0.4,0,0.2,1)'; d.setAttribute('cx', CX); d.setAttribute('cy', 150); d.setAttribute('r', 10); rW(0); tap.style.opacity = '1'; st.innerHTML = 'Follow the dot<br>for ' + TOTAL_BREATHS + ' breaths'; btns.style.display = 'none'; run = false; if(raf) cancelAnimationFrame(raf); }
-    function finish(e) { if(e) e.stopPropagation(); if(!fin) end(); st.textContent = messages[Math.floor(Math.random() * messages.length)]; btns.style.display = 'none'; setTimeout(function() { reset(); }, 1800); }
-    app.onclick = toggle;
-  </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"480c9d8468c44ad3bed3c74fbcc6d6f3","r":1}' crossorigin="anonymous"></script>
+var TOTAL_BREATHS = 5,
+    PER = 6.8,
+    AMI = 100,
+    MID = 150,
+    CX = 300;
+
+var run = false, fin = false, t0 = 0, pT = 0, raf = null,
+    starting = false, lastBreathCount = 0, streakCount = 0,
+    soundEnabled = false, pausedElapsed = 0;
+
+var messages = ['Carry this calm with you','Carry this peace into your day','Rest in this moment','All is well','Still and centered','Breathe easy','Stay rooted'];
+
+var audioCtx = null, noiseNode = null, filterNode = null, gainNode = null;
+
+var svgOn = 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z';
+var svgOff = 'M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z';
+
+function toggleSound(e) {
+    if(e) e.stopPropagation();
+    soundEnabled = !soundEnabled;
+    soundIcon.querySelector('path').setAttribute('d', soundEnabled ? svgOn : svgOff);
+    if(soundEnabled) initAudio(); else stopAudio();
+}
+
+function initAudio() {
+    if(!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        var bufferSize = audioCtx.sampleRate * 2;
+        var noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        var output = noiseBuffer.getChannelData(0);
+        for(var i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+        noiseNode = audioCtx.createBufferSource();
+        noiseNode.buffer = noiseBuffer; noiseNode.loop = true;
+        filterNode = audioCtx.createBiquadFilter();
+        filterNode.type = 'bandpass'; filterNode.Q.value = 1.5;
+        gainNode = audioCtx.createGain(); gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+        noiseNode.connect(filterNode); filterNode.connect(gainNode); gainNode.connect(audioCtx.destination);
+        noiseNode.start();
+    }
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function updateAudio(ph) {
+    if(!audioCtx || !run || !soundEnabled) return;
+    var freq, vol;
+    if(ph < 0.478) {
+        var p = ph / 0.478;
+        freq = 220 + p * 380;
+        vol = Math.pow(Math.sin(p * Math.PI * 0.5), 1.5) * 0.12;
+    } else if(ph <= 0.544) {
+        freq = 600; vol = 0;
+    } else {
+        var p = (ph - 0.544) / 0.456;
+        freq = 600 - p * 400;
+        vol = Math.pow(Math.cos(p * Math.PI * 0.5), 1.5) * 0.09;
+    }
+    filterNode.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.05);
+    gainNode.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.05);
+}
+
+function stopAudio() {
+    if(gainNode && audioCtx) gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+}
+
+function playChime() {
+    if(!audioCtx || !soundEnabled) return;
+    var cOsc = audioCtx.createOscillator(), cGain = audioCtx.createGain();
+    cOsc.type = 'sine'; cOsc.frequency.setValueAtTime(220, audioCtx.currentTime);
+    cGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    cGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 4.5);
+    cOsc.connect(cGain); cGain.connect(audioCtx.destination);
+    cOsc.start(); cOsc.stop(audioCtx.currentTime + 4.5);
+}
+
+function getY(x, o) { var k = (2*Math.PI)/300; return MID + AMI * Math.cos(k*(x + o)); }
+
+function rW(o) {
+    var p = [];
+    for(var x = -50; x <= 650; x += 5) {
+        var y = getY(x, o);
+        p.push((x === -50 ? 'M' : 'L') + x + ' ' + y);
+    }
+    w.setAttribute('d', p.join(' '));
+}
+rW(0);
+
+function showNumber(num) {
+    cnt.style.transition = 'none';
+    cnt.style.opacity = '0.9'; cnt.style.transform = 'translateY(0px)';
+    cnt.textContent = num;
+    setTimeout(() => {
+        cnt.style.transition = 'opacity 2.2s cubic-bezier(0.25,1,0.5,1), transform 2.2s cubic-bezier(0.25,1,0.5,1)';
+        cnt.style.opacity = '0'; cnt.style.transform = 'translateY(18px)';
+    }, 50);
+}
+
+function loop(now) {
+    if(!run) return;
+    if(!t0) t0 = now - pT;
+    var el = (now - t0) / 1000;
+    pT = now - t0;
+    var o = el * (300 / PER);
+    rW(o);
+    var cy = getY(CX, o);
+    d.setAttribute('cx', CX); d.setAttribute('cy', cy);
+    var ph = (el % PER) / PER;
+    updateAudio(ph);
+    var radiusScale = 10 - 5 * Math.cos(ph * 2 * Math.PI);
+    d.setAttribute('r', radiusScale);
+    var completedBreaths = Math.floor(el / PER);
+    if(completedBreaths !== lastBreathCount) {
+        lastBreathCount = completedBreaths;
+        if(completedBreaths > 0 && completedBreaths <= TOTAL_BREATHS) showNumber(TOTAL_BREATHS - completedBreaths);
+        if(completedBreaths >= TOTAL_BREATHS) { end(); return; }
+    }
+    raf = requestAnimationFrame(loop);
+}
+
+function toggle(e) {
+    if(e && e.target && e.target.tagName === 'BUTTON') return;
+    if(fin || starting) return;
+    if(soundEnabled) initAudio();
+    if(!run) {
+        starting = true;
+        st.innerHTML = '';
+        tap.style.opacity = '0';
+        strk.style.opacity = '0';
+        w.style.opacity = '0.8';
+        if (pausedElapsed > 0) {
+            d.style.transition = 'none';
+            var resumeO = pausedElapsed * (300 / PER);
+            rW(resumeO);
+            var resumeCy = getY(CX, resumeO);
+            d.setAttribute('cy', resumeCy);
+            d.setAttribute('r', 10 - 5 * Math.cos((pausedElapsed % PER)/PER * 2 * Math.PI));
+            setTimeout(() => {
+                starting = false; run = true; t0 = 0;
+                pT = pausedElapsed * 1000; pausedElapsed = 0;
+                raf = requestAnimationFrame(loop);
+            }, 30);
+        } else {
+            d.style.transition = 'cy 1.2s cubic-bezier(0.4,0,0.2,1), r 1.2s cubic-bezier(0.4,0,0.2,1)';
+            d.setAttribute('cy', 250); d.setAttribute('r', 5);
+            setTimeout(() => {
+                starting = false; run = true; t0 = 0;
+                d.style.transition = 'none';
+                showNumber(5);
+                raf = requestAnimationFrame(loop);
+            }, 1200);
+        }
+        btns.style.display = 'none';
+    } else {
+        run = false; stopAudio();
+        if(raf) cancelAnimationFrame(raf);
+        pausedElapsed = pT / 1000;
+        st.textContent = 'Tap to Resume';
+    }
+}
+
+function end() {
+    run = false; fin = true; stopAudio(); playChime();
+    if(raf) cancelAnimationFrame(raf);
+    streakCount++; strk.textContent = 'Streak: ' + streakCount;
+    st.textContent = 'Well Done';
+    tap.style.opacity = '0'; w.style.opacity = '0'; cnt.style.opacity = '0';
+    d.style.transition = 'cy 1.2s cubic-bezier(0.4,0,0.2,1), r 1.2s cubic-bezier(0.4,0,0.2,1)';
+    d.setAttribute('cx', CX); d.setAttribute('cy', 150); d.setAttribute('r', 10);
+    strk.style.opacity = '1'; btns.style.display = 'flex';
+}
+
+function reset(e) {
+    if(e) e.stopPropagation();
+    stopAudio(); pT = 0; fin = false; starting = false;
+    lastBreathCount = 0; pausedElapsed = 0;
+    w.style.opacity = '0'; cnt.style.opacity = '0'; strk.style.opacity = '0';
+    d.style.transition = 'cy 1.2s cubic-bezier(0.4,0,0.2,1), r 1.2s cubic-bezier(0.4,0,0.2,1)';
+    d.setAttribute('cx', CX); d.setAttribute('cy', 150); d.setAttribute('r', 10);
+    rW(0); tap.style.opacity = '1';
+    st.innerHTML = 'Follow the dot<br>for 5 breaths';
+    btns.style.display = 'none'; run = false;
+    if(raf) cancelAnimationFrame(raf);
+}
+
+function finish(e) {
+    if(e) e.stopPropagation();
+    if(!fin) end();
+    var randomMsg = messages[Math.floor(Math.random()*messages.length)];
+    st.textContent = randomMsg; btns.style.display = 'none';
+    setTimeout(reset, 1800);
+}
+
+app.onclick = toggle;
+
+// Register service worker for PWA (optional but recommended)
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
 </body>
 </html>
