@@ -53,7 +53,7 @@
         </svg>
     </button>
     <div class="content">
-        <div id="status" class="status">Follow the dot<br>for 5 breaths</div>
+        <div id="status" class="status">Follow the dot<br>for 10 breaths</div>
         <div id="streak" class="streak">Streak: 1</div>
         <div id="btns" class="btn-group">
             <button class="btn" onclick="reset(event)">↺</button>
@@ -61,7 +61,7 @@
         </div>
     </div>
     <svg viewBox="0 0 600 300">
-        <text id="count" class="counter-text" x="300" y="285">5</text>
+        <text id="count" class="counter-text" x="300" y="285">10</text>
         <path id="wave" class="wave" d=""/>
         <circle id="dot" class="dot" r="10" cx="300" cy="150"/>
     </svg>
@@ -80,7 +80,7 @@ var w = document.getElementById('wave'),
     soundBtn = document.getElementById('soundBtn'),
     soundIcon = document.getElementById('soundIcon');
 
-var TOTAL_BREATHS = 5,
+var TOTAL_BREATHS = 10,
     PER = 6.8,
     AMI = 100,
     MID = 150,
@@ -226,7 +226,7 @@ function toggle(e) {
             setTimeout(() => {
                 starting = false; run = true; t0 = 0;
                 d.style.transition = 'none';
-                showNumber(5);
+                showNumber(10);
                 raf = requestAnimationFrame(loop);
             }, 1200);
         }
@@ -258,7 +258,7 @@ function reset(e) {
     d.style.transition = 'cy 1.2s cubic-bezier(0.4,0,0.2,1), r 1.2s cubic-bezier(0.4,0,0.2,1)';
     d.setAttribute('cx', CX); d.setAttribute('cy', 150); d.setAttribute('r', 10);
     rW(0); tap.style.opacity = '1';
-    st.innerHTML = 'Follow the dot<br>for 5 breaths';
+    st.innerHTML = 'Follow the dot<br>for 10 breaths';
     btns.style.display = 'none'; run = false;
     if(raf) cancelAnimationFrame(raf);
 }
